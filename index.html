@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Premium</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1d1f27, #2c2f3a);
+      color: #fff;
+      padding: 20px;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 360px;
+      background: #11131a;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .title {
+      text-align: center;
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      color: #8ad4ff;
+      font-weight: bold;
+    }
+
+    .display {
+      width: 100%;
+      height: 80px;
+      background: #1b1f2a;
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-size: 2rem;
+      padding: 18px;
+      text-align: right;
+      outline: none;
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      height: 60px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .num {
+      background: #2a2f3d;
+      color: #fff;
+    }
+
+    .op {
+      background: #3d4a6b;
+      color: #fff;
+    }
+
+    .clear {
+      background: #b23b3b;
+      color: #fff;
+    }
+
+    .equal {
+      background: #4caf50;
+      color: #fff;
+      grid-column: span 2;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      color: #111;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal h2 {
+      margin-bottom: 8px;
+      font-size: 1.5rem;
+    }
+
+    .modal p {
+      color: #444;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .plans {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .plan {
+      border: 2px solid #ddd;
+      border-radius: 16px;
+      padding: 14px;
+      background: #fafafa;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .plan:hover {
+      border-color: #4caf50;
+      transform: translateY(-1px);
+    }
+
+    .plan strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .plan span {
+      color: #555;
+      font-size: 0.95rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .close, .unlock {
+      flex: 1;
+      min-width: 120px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .close {
+      background: #e6e6e6;
+      color: #111;
+    }
+
+    .unlock {
+      background: #4caf50;
+      color: white;
+    }
+
+    .small {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: #666;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 10px;
+      background: #e8f6ea;
+      color: #2b7a2f;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="title">Calculadora Premium</div>
+    <input id="display" class="display" type="text" value="0" readonly />
+
+    <div class="buttons">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button class="op" onclick="appendValue('/')">÷</button>
+      <button class="op" onclick="appendValue('*')">×</button>
+      <button class="op" onclick="appendValue('-')">−</button>
+
+      <button class="num" onclick="appendValue('7')">7</button>
+      <button class="num" onclick="appendValue('8')">8</button>
+      <button class="num" onclick="appendValue('9')">9</button>
+      <button class="op" onclick="appendValue('+')">+</button>
+
+      <button class="num" onclick="appendValue('4')">4</button>
+      <button class="num" onclick="appendValue('5')">5</button>
+      <button class="num" onclick="appendValue('6')">6</button>
+      <button class="num" onclick="appendValue('.')">.</button>
+
+      <button class="num" onclick="appendValue('1')">1</button>
+      <button class="num" onclick="appendValue('2')">2</button>
+      <button class="num" onclick="appendValue('3')">3</button>
+      <button class="equal" onclick="attemptSolve()">=</button>
+
+      <button class="num zero" onclick="appendValue('0')">0</button>
+      <button class="num" onclick="backspace()">⌫</button>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div class="modal">
+      <h2>Desbloquea la solución</h2>
+      <p>
+        Para ver el resultado de tus operaciones, elige uno de nuestros planes de suscripción.
+      </p>
+
+      <div class="plans">
+        <div class="plan" onclick="choosePlan('Básico', '$29/mes')">
+          <strong>Plan Básico</strong>
+          <span>Acceso a 10 operaciones al día.</span>
+        </div>
+
+        <div class="plan" onclick="choosePlan('Pro', '$59/mes')">
+          <strong>Plan Pro</strong>
+          <span>Operaciones ilimitadas y sin anuncios.</span>
+        </div>
+
+        <div class="plan" onclick="choosePlan('Premium', '$99/mes')">
+          <strong>Plan Premium</strong>
+          <span>Todo incluido, prioridad y funciones extra.</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="close" onclick="closeModal()">Cerrar</button>
+        <button class="unlock" onclick="unlockCalculator()">Ya me suscribí</button>
+      </div>
+
+      <div id="planMsg" class="small"></div>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const overlay = document.getElementById('overlay');
+    const planMsg = document.getElementById('planMsg');
+
+    let currentInput = '0';
+    let unlocked = false;
+    let selectedPlan = '';
+
+    function updateDisplay() {
+      display.value = currentInput;
+    }
+
+    function appendValue(value) {
+      if (currentInput === '0' && value !== '.') {
+        currentInput = value;
+      } else {
+        currentInput += value;
+      }
+      updateDisplay();
+    }
+
+    function clearDisplay() {
+      currentInput = '0';
+      updateDisplay();
+    }
+
+    function backspace() {
+      currentInput = currentInput.slice(0, -1);
+      if (currentInput === '') currentInput = '0';
+      updateDisplay();
+    }
+
+    function attemptSolve() {
+      if (!unlocked) {
+        overlay.style.display = 'flex';
+        planMsg.textContent = selectedPlan
+          ? `Plan elegido: ${selectedPlan}. Solo falta activar el acceso.`
+          : 'Elige un plan para desbloquear el resultado.';
+        return;
+      }
+
+      try {
+        const result = eval(currentInput);
+        currentInput = String(result);
+        updateDisplay();
+      } catch (e) {
+        currentInput = 'Error';
+        updateDisplay();
+      }
+    }
+
+    function closeModal() {
+      overlay.style.display = 'none';
+    }
+
+    function choosePlan(name, price) {
+      selectedPlan = `${name} (${price})`;
+      planMsg.textContent = `Seleccionaste: ${selectedPlan}`;
+    }
+
+    function unlockCalculator() {
+      unlocked = true;
+      overlay.style.display = 'none';
+      currentInput = '0';
+      updateDisplay();
+      alert('Suscripción activada. Ya puedes resolver operaciones.');
+    }
+
+    updateDisplay();
+  </script>
+</body>
+</html>
